@@ -1,0 +1,73 @@
+@page
+@model CartModel
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<h1>Shopping Cart</h1>
+
+@if (Model.CartItems.Count == 0)
+{
+    <div class="alert alert-info">Your cart is empty. <a asp-page="Index">Go shopping!</a></div>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.CartItems)
+            {
+                <tr>
+                    <td>@item.Product?.Name</td>
+                    <td>$@item.Product?.Price</td>
+                    <td>@item.Quantity</td>
+                    <td>$@((item.Product?.Price ?? 0) * item.Quantity)</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" onclick="removeFromCart(@item.ProductId)">Remove One</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                <td><strong>$@Model.Total</strong></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="d-flex justify-content-between">
+        <form method="post" asp-page-handler="Clear">
+            <button type="submit" class="btn btn-warning">Clear Cart</button>
+        </form>
+        <button class="btn btn-success">Checkout</button>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        async function removeFromCart(productId) {
+            try {
+                const response = await fetch(`/api/Cart/remove/${productId}`, {
+                    method: 'POST'
+                });
+                if (response.ok) {
+                    location.reload(); 
+                } else {
+                    alert("Failed to remove from cart.");
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+    </script>
+}
